@@ -19,7 +19,7 @@ jobs:
           update: true
           install: git make
           pacboy: >-
-            toolchain:p cmake:p ninja:p python:p spirv-tools:p
+            toolchain:p cmake:p ninja:p python:p spirv-tools:p openssl:p
             qt6-base:p qt6-multimedia:p qt6-multimedia-wmf:p
             qt6-tools:p qt6-translations:p
       - name: Test preparation safety

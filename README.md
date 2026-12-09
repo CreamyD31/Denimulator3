@@ -19,7 +19,7 @@ Die vorhandene Emulation wird aus Quellcode als eigene Anwendung gebaut.
    pacman -S --needed git make \
      mingw-w64-clang-x86_64-toolchain mingw-w64-clang-x86_64-cmake \
      mingw-w64-clang-x86_64-ninja mingw-w64-clang-x86_64-python \
-     mingw-w64-clang-x86_64-spirv-tools \
+     mingw-w64-clang-x86_64-spirv-tools mingw-w64-clang-x86_64-openssl \
      mingw-w64-clang-x86_64-qt6-base mingw-w64-clang-x86_64-qt6-multimedia \
      mingw-w64-clang-x86_64-qt6-multimedia-wmf \
      mingw-w64-clang-x86_64-qt6-tools mingw-w64-clang-x86_64-qt6-translations
@@ -32,6 +32,9 @@ Die vorhandene Emulation wird aus Quellcode als eigene Anwendung gebaut.
    ```
 
 Der erste Build lädt den festgelegten Emulator-Commit und dessen Submodule.
+Für TLS verwendet der Windows-Build die OpenSSL-Bibliothek von MSYS2 über
+Azahars `USE_SYSTEM_OPENSSL`-Option. Sie muss gefunden werden; es gibt keinen
+stillen Rückfall auf die alte LibreSSL-Kopie mit dem Windows-Compilerfehler.
 Plane mehrere GB Speicher und einige Zeit ein. Standardmäßig laufen vier
 Compilerprozesse; `BUILD_JOBS=2 bash scripts/build-windows.sh` reduziert den
 Speicherbedarf. Das Skript stoppt auch bei fehlgeschlagenen Tests.
