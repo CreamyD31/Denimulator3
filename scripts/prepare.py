@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://github.com/azahar-emu/azahar.git"
 COMMIT = "01dc2bb7769befd791006ee83d3cc014cb1db3bd"  # Azahar 2123.3
 PATCH = ROOT / "patches" / "denimulator3.patch"
+DYNARMIC_COMMIT = "278405bd71999ed3f3c77c5f78344a06fef798b9"
+DYNARMIC_PATCH = ROOT / "patches" / "dynarmic-vector.patch"
 
 
 def git(source, *args, capture=False, input_data=None):
@@ -16,20 +18,30 @@ def git(source, *args, capture=False, input_data=None):
 
 
 def apply_branding(source):
+    apply_checked_patch(source, COMMIT, PATCH)
+
+
+def apply_checked_patch(source, expected_commit, patch_file):
     head = git(source, "rev-parse", "HEAD", capture=True).decode().strip()
-    if head != COMMIT:
-        raise RuntimeError(f"Unexpected upstream HEAD: {head}; expected {COMMIT}")
+    if head != expected_commit:
+        raise RuntimeError(f"Unexpected upstream HEAD: {head}; expected {expected_commit}")
     # A Windows checkout may convert the patch itself to CRLF. Feed canonical
     # bytes to Git instead of relying on the host's checkout configuration.
-    patch_bytes = PATCH.read_bytes().replace(b"\r\n", b"\n")
-    diff = git(source, "diff", "HEAD", "--binary", capture=True)
+    patch_bytes = patch_file.read_bytes().replace(b"\r\n", b"\n")
+    # Submodule patches are checked separately in their own repository. Keep
+    # detecting changed submodule commits, while allowing their expected edits.
+    diff = git(source, "diff", "HEAD", "--binary", "--ignore-submodules=dirty", capture=True)
     if diff:
         if diff != patch_bytes:
             raise RuntimeError("Upstream has other local changes; refusing to overwrite them")
-        print("Denimulator3 patch already applied", flush=True)
+        print(f"{patch_file.name} already applied", flush=True)
         return
     git(source, "apply", "--check", "-", input_data=patch_bytes)
     git(source, "apply", "-", input_data=patch_bytes)
+
+
+def apply_dynarmic_fix(source):
+    apply_checked_patch(source / "externals" / "dynarmic", DYNARMIC_COMMIT, DYNARMIC_PATCH)
 
 
 def prepare(source, submodules=True):
@@ -48,6 +60,7 @@ def prepare(source, submodules=True):
         status = git(source, "submodule", "status", "--recursive", capture=True).decode()
         if any(line and line[0] != " " for line in status.splitlines()):
             raise RuntimeError("Submodules are not at the pinned revisions")
+        apply_dynarmic_fix(source)
 
 
 if __name__ == "__main__":

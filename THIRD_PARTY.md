@@ -8,6 +8,8 @@ Azahar basiert auf Citra, Lime3DS und dem Citra-Fork von PabloMK7.
 Die Urhebervermerke und Lizenzdateien der Originalquellen bleiben erhalten.
 Die Anpassungen stehen unter GPL-2.0-or-later; siehe LICENSE.
 Die Änderungen sind in patches/denimulator3.patch dokumentiert.
+`patches/dynarmic-vector.patch` ergänzt in der festgelegten Dynarmic-Version
+den fehlenden Standardheader `<vector>`; dessen 0BSD-Urhebervermerk bleibt erhalten.
 Denimulator3 ist kein offizieller Build dieser Projekte.
 
 Die Bibliotheken haben eigene Lizenzen. Das Paket enthält den zugehörigen

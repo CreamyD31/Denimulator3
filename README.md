@@ -75,6 +75,9 @@ zusätzliche lokal vorhandene Konsolendaten; das Projekt liefert diese nicht mit
 `patches/denimulator3.patch` an. Fremde Änderungen werden nicht überschrieben.
 Angepasst werden EXE-Name, Fenstertitel, Über-Dialog und Windows-Datenverzeichnis.
 Andere Dialoge und Grafiken können weiterhin Azahar nennen.
+Nach dem Laden der Submodule ergänzt `patches/dynarmic-vector.patch` den
+fehlenden `<vector>`-Header in Dynarmic. Auch diese Änderung wird gegen einen
+festgelegten Commit geprüft und im Quellcodepaket mitgeliefert.
 
 Vorbereitungslogik testen: `python -m unittest discover -s tests -v`.
 Diese Tests ersetzen weder Windows-Build noch Spieltest.

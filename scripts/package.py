@@ -4,13 +4,14 @@ import shutil
 import subprocess
 import tarfile
 
-from prepare import COMMIT, ROOT, apply_branding
+from prepare import COMMIT, ROOT, apply_branding, apply_dynarmic_fix
 
 
 def package():
     source = ROOT / ".cache" / "azahar"
     bundle = ROOT / "build" / "windows" / "bundle"
     apply_branding(source)
+    apply_dynarmic_fix(source)
     for name in ("Denimulator3.exe", "platforms/qwindows.dll"):
         if not (bundle / name).is_file():
             raise RuntimeError(f"Missing {name}; build and bundle first")
