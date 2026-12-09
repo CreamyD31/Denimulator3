@@ -119,3 +119,18 @@ index bb73c04..7891aa9 100644
  #define LEGACY_CITRA_DATA_DIR "Citra"
  #define LEGACY_LIME3DS_DATA_DIR "Lime3DS"
  #elif defined(__APPLE__)
+diff --git a/src/network/artic_base/artic_base_client.h b/src/network/artic_base/artic_base_client.h
+index e5992b4..e50f4cc 100644
+--- a/src/network/artic_base/artic_base_client.h
++++ b/src/network/artic_base/artic_base_client.h
+@@ -3,6 +3,10 @@
+ // Refer to the license.txt file included.
+ 
+ #pragma once
++#include <array>
++#include <atomic>
++#include <chrono>
++#include <vector>
+ #include "condition_variable"
+ #include "cstring"
+ #include "functional"

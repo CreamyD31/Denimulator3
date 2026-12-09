@@ -7,6 +7,8 @@ if [[ "${MSYSTEM:-}" != CLANG64 ]]; then
     exit 1
 fi
 python scripts/prepare.py
+# Catch missing standard headers before starting the full emulator build.
+c++ -std=c++20 -fsyntax-only -I .cache/azahar/src tests/artic_header.cpp
 cmake -S .cache/azahar -B build/windows -G Ninja \
     -DCMAKE_BUILD_TYPE=Release -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
     -DENABLE_QT=ON -DENABLE_QT_TRANSLATION=ON \

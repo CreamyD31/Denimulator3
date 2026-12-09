@@ -77,6 +77,9 @@ Angepasst werden EXE-Name, Fenstertitel, Über-Dialog und Windows-Datenverzeichn
 Andere Dialoge und Grafiken können weiterhin Azahar nennen.
 Der Patch ergänzt außerdem `<exception>` in der HTTP-Bibliothek, damit
 `std::exception_ptr` mit aktuellen C++-Standardbibliotheken vollständig definiert ist.
+Der Artic-Netzwerkclient bindet seine verwendeten Standardtypen ebenfalls direkt
+ein, insbesondere `<vector>`. Vor dem vollständigen Windows-Build wird sein
+Header separat kompiliert, damit fehlende Includes früh auffallen.
 Nach dem Laden der Submodule ergänzt `patches/dynarmic-vector.patch` den
 fehlenden `<vector>`-Header in Dynarmic. Auch diese Änderung wird gegen einen
 festgelegten Commit geprüft und im Quellcodepaket mitgeliefert.
