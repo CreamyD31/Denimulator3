@@ -75,6 +75,8 @@ zusätzliche lokal vorhandene Konsolendaten; das Projekt liefert diese nicht mit
 `patches/denimulator3.patch` an. Fremde Änderungen werden nicht überschrieben.
 Angepasst werden EXE-Name, Fenstertitel, Über-Dialog und Windows-Datenverzeichnis.
 Andere Dialoge und Grafiken können weiterhin Azahar nennen.
+Der Patch ergänzt außerdem `<exception>` in der HTTP-Bibliothek, damit
+`std::exception_ptr` mit aktuellen C++-Standardbibliotheken vollständig definiert ist.
 Nach dem Laden der Submodule ergänzt `patches/dynarmic-vector.patch` den
 fehlenden `<vector>`-Header in Dynarmic. Auch diese Änderung wird gegen einen
 festgelegten Commit geprüft und im Quellcodepaket mitgeliefert.
