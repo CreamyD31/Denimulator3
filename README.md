@@ -87,3 +87,23 @@ festgelegten Commit geprüft und im Quellcodepaket mitgeliefert.
 Vorbereitungslogik testen: `python -m unittest discover -s tests -v`.
 Diese Tests ersetzen weder Windows-Build noch Spieltest.
 Lizenz und Herkunft: [THIRD_PARTY.md](THIRD_PARTY.md).
+
+## Diagnose des Stillstands nach der Sprachauswahl
+
+Der bisherige Windows-Test erreicht die Sprachauswahl von Pokémon Y, bleibt
+danach aber reproduzierbar bei einem ungültigen Speicherzugriff stehen:
+`Read32 0x2083DC70`, `PC 0x006C048C`. Der Fehler tritt mit OpenGL und Vulkan
+auf. Die angeglichenen Region-, LLE-Applet- und Plugin-Einstellungen haben
+ihn nicht behoben. Citra Nightly 2104 führt dieselbe Datei laut Benutzertest aus.
+Die verglichenen CRO-Laderoutinen stimmen im Quellcode überein; eine Ursache
+in diesen Routinen ist damit weder bestätigt noch ausgeschlossen.
+
+Dieser Diagnosebuild protokolliert beim ersten ungültigen skalaren Lesezugriff
+die CPU-Register und verfügbare Instruktionswörter um den Programmzähler.
+Weitere Lesezugriffsfehler werden nach den ersten 32 nur noch bei Zweierpotenzen
+gezählt und geloggt. Das Rückgabeverhalten für ungültige Speicherzugriffe bleibt
+unverändert. Dies ist eine Diagnosehilfe, noch kein bestätigter Kompatibilitätsfix.
+
+Zum Test die neue ZIP separat entpacken, die bisherige Konfiguration beibehalten
+und die CXI einmal bis zum Fehler starten. Danach das Log vor einem weiteren
+Start sichern. Es sollte `Denimulator3 first invalid read` enthalten.

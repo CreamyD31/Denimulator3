@@ -119,6 +119,76 @@ index bb73c04..7891aa9 100644
  #define LEGACY_CITRA_DATA_DIR "Citra"
  #define LEGACY_LIME3DS_DATA_DIR "Lime3DS"
  #elif defined(__APPLE__)
+diff --git a/src/core/memory.cpp b/src/core/memory.cpp
+index c49aa27..862e2f9 100644
+--- a/src/core/memory.cpp
++++ b/src/core/memory.cpp
+@@ -3,6 +3,7 @@
+ // Refer to the license.txt file included.
+ 
+ #include <array>
++#include <atomic>
+ #include <cstring>
+ #include <boost/serialization/array.hpp>
+ #include <boost/serialization/binary_object.hpp>
+@@ -95,6 +96,7 @@ public:
+     Core::System& system;
+     std::shared_ptr<PageTable> current_page_table = nullptr;
+     RasterizerCacheMarker cache_marker;
++    std::atomic<u64> unmapped_read_count{0};
+     std::vector<std::shared_ptr<PageTable>> page_table_list;
+ 
+     AudioCore::DspInterface* dsp = nullptr;
+@@ -155,6 +157,39 @@ public:
+         return system.GetRunningCore().GetPC();
+     }
+ 
++    // Diagnostic only: retain guest behavior while avoiding megabytes of
++    // repeated errors hiding the first invalid access.
++    void ReportUnmappedRead(const std::shared_ptr<PageTable>& table, VAddr address, size_t size) {
++        const u64 count = unmapped_read_count.fetch_add(1, std::memory_order_relaxed) + 1;
++        if (count > 32 && (count & (count - 1)) != 0) {
++            return;
++        }
++        const u32 pc = GetPC();
++        LOG_ERROR(HW_Memory, "unmapped Read{} @ 0x{:08X} at PC 0x{:08X} (count={})",
++                  size * 8, address, pc, count);
++        if (count != 1) {
++            return;
++        }
++        auto& core = system.GetRunningCore();
++        LOG_ERROR(HW_Memory, "Denimulator3 first invalid read: CPU register snapshot follows");
++        for (int reg = 0; reg < 16; ++reg) {
++            LOG_ERROR(HW_Memory, "r{:02d}=0x{:08X}", reg, core.GetReg(reg));
++        }
++        // Read instruction words directly from mapped pages: calling Read32
++        // here could recurse into this diagnostic on an invalid code address.
++        for (int offset = -16; offset <= 16; offset += 4) {
++            const VAddr code_address = pc + offset;
++            const u8* code_page = table->pointers[code_address >> CITRA_PAGE_BITS];
++            const u32 page_offset = code_address & CITRA_PAGE_MASK;
++            if (code_page && page_offset <= CITRA_PAGE_SIZE - sizeof(u32)) {
++                u32_le instruction{};
++                std::memcpy(&instruction, code_page + page_offset, sizeof(instruction));
++                LOG_ERROR(HW_Memory, "instruction[0x{:08X}]=0x{:08X}", code_address,
++                          static_cast<u32>(instruction));
++            }
++        }
++    }
++
+     template <bool UNSAFE>
+     void ReadBlockImpl(const Kernel::Process& process, const VAddr src_addr, void* dest_buffer,
+                        const std::size_t size) {
+@@ -475,8 +510,7 @@ T MemorySystem::Read(const std::shared_ptr<PageTable>& page_table, const VAddr v
+     PageType type = page_table->attributes[vaddr >> CITRA_PAGE_BITS];
+     switch (type) {
+     case PageType::Unmapped:
+-        LOG_ERROR(HW_Memory, "unmapped Read{} @ 0x{:08X} at PC 0x{:08X}", sizeof(T) * 8, vaddr,
+-                  impl->GetPC());
++        impl->ReportUnmappedRead(page_table, vaddr, sizeof(T));
+         return 0;
+     case PageType::Memory:
+         ASSERT_MSG(false, "Mapped memory page without a pointer @ {:08X}", vaddr);
 diff --git a/src/network/artic_base/artic_base_client.h b/src/network/artic_base/artic_base_client.h
 index e5992b4..e50f4cc 100644
 --- a/src/network/artic_base/artic_base_client.h
