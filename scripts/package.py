@@ -12,9 +12,14 @@ def package():
     bundle = ROOT / "build" / "windows" / "bundle"
     apply_branding(source)
     apply_dynarmic_fix(source)
-    for name in ("Denimulator3.exe", "platforms/qwindows.dll"):
+    for name in ("Denimulator3.exe",):
         if not (bundle / name).is_file():
             raise RuntimeError(f"Missing {name}; build and bundle first")
+    # MSYS2 windeployqt deploys to plugins/platforms; other Qt packages may
+    # deploy directly to platforms. Preserve whichever layout Qt generated.
+    if not any((bundle / path).is_file() for path in
+               ("plugins/platforms/qwindows.dll", "platforms/qwindows.dll")):
+        raise RuntimeError("Missing qwindows.dll; build and bundle first")
     stage = ROOT / "dist" / "Denimulator3-windows-x64"
     if stage.exists():
         raise RuntimeError(f"{stage} exists; move it aside before packaging again")

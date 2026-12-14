@@ -63,6 +63,31 @@ class PrepareTests(unittest.TestCase):
                 prepare.apply_branding(self.source)
         self.assertEqual(self.file.read_text(), "Azahar\n")
 
+    def test_patch_validation_ignores_diff_display_settings(self):
+        prepare.apply_branding(self.source)
+        self.git("config", "core.abbrev", "12")
+        self.git("config", "diff.context", "0")
+        self.git("config", "diff.noprefix", "true")
+        prepare.apply_branding(self.source)
+        self.assertEqual(self.file.read_bytes(), b"Denimulator3\n")
+
+    def test_extra_changes_after_patching_preserved(self):
+        prepare.apply_branding(self.source)
+        self.file.write_bytes(b"Denimulator3\nUser addition\n")
+        with self.assertRaisesRegex(RuntimeError, "other local changes.*name.txt"):
+            prepare.apply_branding(self.source)
+        self.assertEqual(self.file.read_bytes(), b"Denimulator3\nUser addition\n")
+
+    def test_validation_preserves_staged_files(self):
+        prepare.apply_branding(self.source)
+        extra = self.source / "new.txt"
+        extra.write_bytes(b"User addition\n")
+        self.git("add", "new.txt")
+        index_before = self.git("ls-files", "--stage")
+        with self.assertRaisesRegex(RuntimeError, "other local changes"):
+            prepare.apply_branding(self.source)
+        self.assertEqual(self.git("ls-files", "--stage"), index_before)
+
     def test_untracked_file_preserved(self):
         extra = self.source / "notes.txt"
         extra.write_bytes(b"Keep me\n")

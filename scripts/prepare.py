@@ -2,6 +2,8 @@
 import argparse
 from pathlib import Path
 import subprocess
+import os
+import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 UPSTREAM = "https://github.com/azahar-emu/azahar.git"
@@ -11,10 +13,10 @@ DYNARMIC_COMMIT = "278405bd71999ed3f3c77c5f78344a06fef798b9"
 DYNARMIC_PATCH = ROOT / "patches" / "dynarmic-vector.patch"
 
 
-def git(source, *args, capture=False, input_data=None):
+def git(source, *args, capture=False, input_data=None, env=None):
     return subprocess.run(["git", "-C", str(source), *args], check=True,
                           stdout=subprocess.PIPE if capture else None,
-                          input=input_data).stdout
+                          input=input_data, env=env).stdout
 
 
 def apply_branding(source):
@@ -32,8 +34,19 @@ def apply_checked_patch(source, expected_commit, patch_file):
     # detecting changed submodule commits, while allowing their expected edits.
     diff = git(source, "diff", "HEAD", "--binary", "--ignore-submodules=dirty", capture=True)
     if diff:
-        if diff != patch_bytes:
-            raise RuntimeError("Upstream has other local changes; refusing to overwrite them")
+        # Compare actual file contents against HEAD + our patch, not the text
+        # of `git diff` (which depends on hash length, context and Git config).
+        # A separate index leaves the user's real index and files untouched.
+        with tempfile.TemporaryDirectory() as temp:
+            patch_env = dict(os.environ, GIT_INDEX_FILE=str(Path(temp) / "index"))
+            git(source, "read-tree", "HEAD", env=patch_env)
+            git(source, "apply", "--cached", "-", input_data=patch_bytes, env=patch_env)
+            expected_tree = git(source, "write-tree", capture=True, env=patch_env).decode().strip()
+            changed = git(source, "diff", "--name-only", "--ignore-submodules=dirty",
+                          expected_tree, capture=True)
+        if changed:
+            raise RuntimeError("Upstream has other local changes; refusing to overwrite them: "
+                               + changed.decode().strip())
         print(f"{patch_file.name} already applied", flush=True)
         return
     git(source, "apply", "--check", "-", input_data=patch_bytes)
