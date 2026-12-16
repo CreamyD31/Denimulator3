@@ -4,11 +4,31 @@ Windows-3DS-Emulator auf Basis von **Azahar 2123.3 / Citra**.
 Erstes Kompatibilitätsziel: eine lokal vorhandene Pokémon-Y-CXI-Datei,
 die in Citra Nightly 2104 funktioniert.
 
-**Stand:** Build-Integration und Anpassungen vorbereitet. Es liegt noch kein
-hier validierter Windows-Build vor; Pokémon Y wurde noch nicht getestet.
+**Stand:** Der Nutzer hat Pokémon Y mit dem MSVC-Build aus Commit `92dca38`
+unter Windows erfolgreich gestartet, im Spiel gespeichert und den Spielstand
+nach vollständigem Schließen und erneutem Start geladen. MSVC ist deshalb
+der empfohlene Windows-Build. Diese Rückmeldung ersetzt keinen vollständigen
+Spieldurchlauf oder Kompatibilitätstests anderer Spiele.
 Die vorhandene Emulation wird aus Quellcode als eigene Anwendung gebaut.
 
-## Windows-Build
+## Empfohlener Download: Windows/MSVC
+
+1. Öffne [Windows build (MSVC)](https://github.com/CreamyD31/Denimulator3/actions/workflows/windows-msvc.yml).
+2. Wähle einen erfolgreichen Durchlauf und lade unter **Artifacts**
+   **Denimulator3-windows-msvc-x64** herunter.
+3. Entpacke die ZIP vollständig (gegebenenfalls auch die enthaltene ZIP) in
+   einen eigenen Ordner und starte `Denimulator3.exe`. Alle DLLs und der
+   Pluginordner gehören zum Programm und bleiben daneben liegen.
+
+Vorhandene Benutzerdaten unter `%APPDATA%/Denimulator3` werden weiterverwendet.
+Für einen Wechsel vom MSYS2-Build ist keine erneute Datenmigration erforderlich.
+
+## MSYS2-Build (experimentell)
+
+Diese Variante baut und startet, blieb beim bisherigen Pokémon-Y-Test aber
+nach der Sprachauswahl hängen. Zur Entwicklung und zum Vergleich bleibt der
+Workflow **Windows MSYS2 (experimental)** manuell ausführbar; er startet nicht
+mehr automatisch bei jedem Push. Für das Spielen den MSVC-Build verwenden.
 
 1. Installiere [MSYS2](https://www.msys2.org/) und öffne **MSYS2 CLANG64**.
 2. Aktualisiere mit `pacman -Syu`. Falls ein Neustart der Shell verlangt wird,
@@ -32,7 +52,7 @@ Die vorhandene Emulation wird aus Quellcode als eigene Anwendung gebaut.
    ```
 
 Der erste Build lädt den festgelegten Emulator-Commit und dessen Submodule.
-Für TLS verwendet der Windows-Build die OpenSSL-Bibliothek von MSYS2 über
+Für TLS verwendet der MSYS2-Build die OpenSSL-Bibliothek von MSYS2 über
 Azahars `USE_SYSTEM_OPENSSL`-Option. Sie muss gefunden werden; es gibt keinen
 stillen Rückfall auf die alte LibreSSL-Kopie mit dem Windows-Compilerfehler.
 Plane mehrere GB Speicher und einige Zeit ein. Standardmäßig laufen vier
@@ -44,8 +64,8 @@ verschieben; es wird nicht automatisch überschrieben.
 Nach erfolgreichem Build liegt das Paket unter `dist/Denimulator3-windows-x64.zip`.
 Entpacke den **ganzen Ordner** an einen beschreibbaren Ort und starte
 `Denimulator3.exe`; die DLLs werden mitgeliefert.
-Alternativ erzeugt der Workflow **Windows build** nach einem Push oder manuell
-über GitHub Actions das Artefakt. Dieser Workflow wurde hier noch nicht ausgeführt.
+Alternativ erzeugt der manuell gestartete Workflow **Windows MSYS2 (experimental)**
+das Artefakt. Ein erfolgreicher Build allein bestätigt keine Spielkompatibilität.
 
 ## Pokémon Y testen
 
@@ -90,7 +110,7 @@ Lizenz und Herkunft: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Diagnose des Stillstands nach der Sprachauswahl
 
-Der bisherige Windows-Test erreicht die Sprachauswahl von Pokémon Y, bleibt
+Der bisherige MSYS2-Windows-Test erreicht die Sprachauswahl von Pokémon Y, bleibt
 danach aber reproduzierbar bei einem ungültigen Speicherzugriff stehen:
 `Read32 0x2083DC70`, `PC 0x006C048C`. Der Fehler tritt mit OpenGL und Vulkan
 auf. Die angeglichenen Region-, LLE-Applet- und Plugin-Einstellungen haben
@@ -108,20 +128,22 @@ Zum Test die neue ZIP separat entpacken, die bisherige Konfiguration beibehalten
 und die CXI einmal bis zum Fehler starten. Danach das Log vor einem weiteren
 Start sichern. Es sollte `Denimulator3 first invalid read` enthalten.
 
-## MSVC-Vergleichsbuild
+## MSVC-Build für Entwickler
 
-Der zusätzliche Workflow **Windows MSVC comparison** baut dieselbe festgelegte
+Der empfohlene Workflow **Windows build (MSVC)** baut dieselbe festgelegte
 Azahar-Version und dieselben Patches mit Visual Studio statt MSYS2/Clang.
 Er verwendet Qt 6.9.2 für MSVC sowie die von Upstream unterstützte gebündelte
 LibreSSL-Bibliothek. Dadurch lässt sich ein möglicher Einfluss der Werkzeugkette
-untersuchen. Das ist noch kein bestätigter Fix für den Spielstart.
+untersuchen. Der Nutzer hat mit diesem Build Spielstart, Speichern und Laden
+bestätigt. Welche einzelne Compiler-, Laufzeit- oder Bibliotheksdifferenz den
+MSYS2-Fehler verursacht, ist weiterhin offen.
 Der Bundle-Patch erkennt die Qt-Werkzeuge sowohl unter ihren MSYS2-Namen
 (`windeployqt6`, `qtpaths6`) als auch unter den offiziellen MSVC-Namen.
 
 Nach erfolgreichem Windows-Lauf heißt das Artefakt
 `Denimulator3-windows-msvc-x64`. Separat entpacken und zunächst mit derselben
 Benutzerkonfiguration und Spieldatei testen. `BUILD-INFO.json` nennt die
-Werkzeugkette. Der bestehende MSYS2-Build bleibt verfügbar.
+Werkzeugkette. Der bestehende MSYS2-Build bleibt als manueller Vergleich verfügbar.
 
 Für lokale Entwickler: In einer x64 Visual-Studio-Entwicklershell mit Python,
 CMake, Ninja, Qt 6.9.2 (MSVC, inklusive Multimedia und Übersetzungswerkzeugen)

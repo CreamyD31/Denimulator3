@@ -1,8 +1,6 @@
-name: Windows build
+name: Windows MSYS2 (experimental)
 on:
   workflow_dispatch:
-  push:
-  pull_request:
 permissions:
   contents: read
 jobs:

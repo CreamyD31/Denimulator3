@@ -1,7 +1,15 @@
-name: Windows MSVC comparison
+name: Windows build (MSVC)
 on:
   workflow_dispatch:
   push:
+    paths:
+      - '.github/workflows/windows-msvc.yml'
+      - 'scripts/build-windows-msvc.ps1'
+      - 'scripts/prepare.py'
+      - 'scripts/package.py'
+      - 'patches/**'
+      - 'tests/**'
+  pull_request:
     paths:
       - '.github/workflows/windows-msvc.yml'
       - 'scripts/build-windows-msvc.ps1'
