@@ -57,6 +57,13 @@ def apply_dynarmic_fix(source):
     apply_checked_patch(source / "externals" / "dynarmic", DYNARMIC_COMMIT, DYNARMIC_PATCH)
 
 
+def validate_integration(source):
+    template = (ROOT / "integration/randomizer_dialog.h").read_text(encoding="utf-8").replace("#pragma once\n", "")
+    actual = (source / "src/citra_qt/citra_qt.cpp").read_text(encoding="utf-8")
+    if template not in actual:
+        raise RuntimeError("Randomizer integration and source patch differ; regenerate denimulator3.patch")
+
+
 def prepare(source, submodules=True):
     if not source.exists():
         source.mkdir(parents=True)
@@ -68,6 +75,7 @@ def prepare(source, submodules=True):
     elif not (source / ".git").exists():
         raise RuntimeError(f"{source} exists but is not a Git checkout")
     apply_branding(source)
+    validate_integration(source)
     if submodules:
         git(source, "submodule", "update", "--init", "--recursive", "--jobs", "4")
         status = git(source, "submodule", "status", "--recursive", capture=True).decode()

@@ -33,12 +33,17 @@ class PackageTests(unittest.TestCase):
         self.bundle = self.root / "build/windows/bundle"
         self.bundle.mkdir(parents=True)
         (self.bundle / "Denimulator3.exe").write_bytes(b"Dummy test fixture, not executable")
+        randomizer = self.root / "build/randomizer"
+        randomizer.mkdir()
+        (randomizer / "PokeRandoZX.jar").write_bytes(b"Dummy packaging fixture")
         for name in ("LICENSE", "README.md", "THIRD_PARTY.md"):
             (self.root / name).write_bytes(b"Fixture\n")
-        for name in ("scripts", "patches", "tests", "assets", ".github"):
+        for name in ("scripts", "patches", "tests", "assets", "integration", "docs", ".github"):
             (self.root / name).mkdir()
         for name, value in (("ROOT", self.root), ("apply_branding", lambda _: None),
-                            ("apply_dynarmic_fix", lambda _: None)):
+                            ("apply_dynarmic_fix", lambda _: None),
+                            ("validate_integration", lambda _: None),
+                            ("validate_payload", lambda _: {"version": "4.6.1"})):
             mock = patch.object(package, name, value)
             mock.start()
             self.addCleanup(mock.stop)
@@ -58,6 +63,8 @@ class PackageTests(unittest.TestCase):
                              plugin.read_bytes())
             self.assertIn("Denimulator3-windows-x64/corresponding-source.tar.gz",
                           archive.namelist())
+            self.assertEqual(archive.read("Denimulator3-windows-x64/randomizer/PokeRandoZX.jar"),
+                             b"Dummy packaging fixture")
         with tarfile.open(stage / "corresponding-source.tar.gz") as archive:
             self.assertEqual(archive.extractfile("azahar/source.txt").read(), b"Patched\n")
 

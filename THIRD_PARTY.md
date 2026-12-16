@@ -23,3 +23,22 @@ Spiele, Firmware, Schlüssel und Spielstände sind nicht Bestandteil des Projekt
 Das App-Emblem unter `assets/branding` wurde vom Nutzer bereitgestellt.
 Die Programmlizenz trifft keine eigenständige Aussage über Rechte an diesem
 Emblem. Herkunft und technische Konvertierung stehen im dortigen README.
+
+## Universal Pokemon Randomizer ZX
+
+Die Integration startet die unveränderte offizielle Version 4.6.1 von
+Ajarmar/UPR-ZX (basierend auf Dabomstews Universal Pokemon Randomizer) als
+eigenständigen Prozess mit vollständiger Originaloberfläche.
+Quellcode-Commit: `7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c`.
+Quelle: https://github.com/Ajarmar/universal-pokemon-randomizer-zx/tree/7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c
+
+Die GPL-3.0-Lizenz liegt im Paket unter `randomizer/LICENSE-Randomizer-GPL3.txt`,
+der passende Quellcode unter `randomizer/randomizer-corresponding-source.tar.gz`.
+Das JAR bleibt bytegenau unverändert; Release- und JAR-SHA-256 sowie die
+Quellcodeversion stehen in `randomizer/BUILD-INFO.json`.
+
+Die Java-Laufzeit wird aus einem Temurin-17-JDK mit jlink erzeugt.
+Ihre Lizenzhinweise bleiben unter `randomizer/runtime/legal` erhalten.
+Das zur JDK-Version passende offizielle Quellarchiv liegt im Windows-Paket
+unter `randomizer/java-corresponding-source.tar.gz`; die Herkunft und geprüfte
+Release-Prüfsumme werden ebenfalls in der Randomizer-Buildinformation gespeichert.

@@ -108,6 +108,17 @@ Vorbereitungslogik testen: `python -m unittest discover -s tests -v`.
 Diese Tests ersetzen weder Windows-Build noch Spieltest.
 Lizenz und Herkunft: [THIRD_PARTY.md](THIRD_PARTY.md).
 
+## Pokémon-Randomizer
+
+**Werkzeuge → Pokémon randomisieren…** öffnet die Integration mit der
+vollständigen Originaloberfläche von **PokéRandoZX 4.6.1** in einem eigenen
+Fenster. Alle acht Tabs und die Zusatzmenüs bleiben erhalten. Die nötige
+Java-Laufzeit gehört zum Paket. Nach dem Randomisieren lässt sich die neue
+3DS-Datei über **Gespeicherte 3DS-ROM starten…** öffnen.
+
+Ablauf, Funktionsumfang, spielabhängige Grenzen und technische Details stehen
+unter [docs/randomizer.md](docs/randomizer.md).
+
 ## Eigenes App-Logo
 
 Das vom Nutzer gelieferte Emblem ersetzt die Pflanze im Windows-EXE-Symbol,
@@ -164,6 +175,7 @@ Benutzerkonfiguration und Spieldatei testen. `BUILD-INFO.json` nennt die
 Werkzeugkette. Der bestehende MSYS2-Build bleibt als manueller Vergleich verfügbar.
 
 Für lokale Entwickler: In einer x64 Visual-Studio-Entwicklershell mit Python,
-CMake, Ninja, Qt 6.9.2 (MSVC, inklusive Multimedia und Übersetzungswerkzeugen)
+Temurin-17-JDK (`JAVA_HOME` gesetzt), CMake, Ninja,
+Qt 6.9.2 (MSVC, inklusive Multimedia und Übersetzungswerkzeugen)
 und Vulkan SDK 1.4.304.1 `./scripts/build-windows-msvc.ps1` ausführen.
 Qt muss über `CMAKE_PREFIX_PATH` auffindbar sein.

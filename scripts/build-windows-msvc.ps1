@@ -15,6 +15,10 @@ if (-not $env:VSCMD_VER) {
     throw 'Open an x64 Visual Studio developer shell first.'
 }
 Invoke-Checked python @('scripts/prepare.py')
+Invoke-Checked python @('scripts/prepare_randomizer.py')
+Invoke-Checked java @('-Djava.awt.headless=true', '--class-path', 'build/randomizer/PokeRandoZX.jar',
+                     'tests/RandomizerSmoke.java')
+Invoke-Checked ./build/randomizer/runtime/bin/java.exe @('-jar', 'build/randomizer/PokeRandoZX.jar', 'cli', '--help')
 Invoke-Checked cl @('/nologo', '/std:c++20', '/EHsc', '/Zs',
                     '/I.cache/azahar/src', 'tests/artic_header.cpp')
 Invoke-Checked cmake @(
