@@ -1,3 +1,18 @@
+diff --git a/CMakeModules/BundleTarget.cmake b/CMakeModules/BundleTarget.cmake
+index bd30faf..a80cc46 100644
+--- a/CMakeModules/BundleTarget.cmake
++++ b/CMakeModules/BundleTarget.cmake
+@@ -28,8 +28,8 @@ if (BUNDLE_TARGET_EXECUTE)
+             # This ensures Qt can find its plugins.
+             file(WRITE "${executable_parent_dir}/qt.conf" "[Paths]\nPrefix = .")
+ 
+-            find_program(windeployqt_executable windeployqt6 PATHS "${QT_HOST_PATH}/bin")
+-            find_program(qtpaths_executable qtpaths6 PATHS "${QT_HOST_PATH}/bin")
++            find_program(windeployqt_executable NAMES windeployqt6 windeployqt PATHS "${QT_HOST_PATH}/bin")
++            find_program(qtpaths_executable NAMES qtpaths6 qtpaths PATHS "${QT_HOST_PATH}/bin")
+ 
+             # TODO: Hack around windeployqt's poor cross-compilation support by
+             # TODO: making a local copy with a prefix pointing to the target Qt.
 diff --git a/externals/httplib/httplib.h b/externals/httplib/httplib.h
 index c49e50e..5076009 100644
 --- a/externals/httplib/httplib.h

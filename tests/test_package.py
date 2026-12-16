@@ -1,5 +1,6 @@
 """Check packaging with dummy files; these tests do not execute an emulator."""
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -70,3 +71,20 @@ class PackageTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "Missing qwindows.dll"):
             package.package()
         self.assertFalse((self.root / "dist").exists())
+
+    def test_msvc_uses_separate_bundle_and_records_toolchain(self):
+        native_bundle = self.root / "build/windows-msvc/bundle"
+        native_bundle.parent.mkdir(parents=True)
+        self.bundle.rename(native_bundle)
+        plugin = native_bundle / "plugins/platforms/qwindows.dll"
+        plugin.parent.mkdir(parents=True)
+        plugin.write_bytes(b"Dummy MSVC plugin fixture")
+        package.package("msvc")
+        stage = self.root / "dist/Denimulator3-windows-msvc-x64"
+        self.assertTrue(Path(str(stage) + ".zip").is_file())
+        self.assertEqual(json.loads((stage / "BUILD-INFO.json").read_text())["toolchain"], "msvc")
+        self.assertFalse((self.root / "dist/Denimulator3-windows-x64").exists())
+
+    def test_unknown_toolchain_rejected(self):
+        with self.assertRaises(ValueError):
+            package.package("unknown")

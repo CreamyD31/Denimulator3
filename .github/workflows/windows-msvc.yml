@@ -1,0 +1,57 @@
+name: Windows MSVC comparison
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/windows-msvc.yml'
+      - 'scripts/build-windows-msvc.ps1'
+      - 'scripts/prepare.py'
+      - 'scripts/package.py'
+      - 'patches/**'
+      - 'tests/**'
+permissions:
+  contents: read
+jobs:
+  windows-msvc:
+    runs-on: windows-2022
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+      - uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.9.2'
+          arch: win64_msvc2022_64
+          modules: qtmultimedia
+          cache: true
+      - name: Install Ninja
+        run: choco install ninja --yes --no-progress
+      - name: Install Vulkan SDK used by upstream MSVC builds
+        run: |
+          $installer = Join-Path $env:RUNNER_TEMP 'VulkanSDK-1.4.304.1-Installer.exe'
+          Invoke-WebRequest 'https://sdk.lunarg.com/sdk/download/1.4.304.1/windows/VulkanSDK-1.4.304.1-Installer.exe' -OutFile $installer
+          $signature = Get-AuthenticodeSignature $installer
+          if ($signature.Status -ne 'Valid') { throw 'Vulkan SDK installer signature validation failed.' }
+          $process = Start-Process -FilePath $installer -ArgumentList '--accept-licenses', '--default-answer', '--confirm-command', 'install' -Wait -PassThru
+          if ($process.ExitCode -ne 0) { throw "Vulkan SDK installer failed: $($process.ExitCode)" }
+          $sdk = 'C:\VulkanSDK\1.4.304.1'
+          if (-not (Test-Path "$sdk\Bin\spirv-opt.exe")) { throw 'Vulkan shader tools were not installed.' }
+          "VULKAN_SDK=$sdk" >> $env:GITHUB_ENV
+          "$sdk\Bin" >> $env:GITHUB_PATH
+      - name: Test preparation and packaging
+        run: python -m unittest discover -s tests -v
+      - name: Build, test and package with MSVC
+        run: ./scripts/build-windows-msvc.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Denimulator3-windows-msvc-x64
+          path: dist/Denimulator3-windows-msvc-x64.zip
+          if-no-files-found: error

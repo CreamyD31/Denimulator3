@@ -107,3 +107,23 @@ unverändert. Dies ist eine Diagnosehilfe, noch kein bestätigter Kompatibilitä
 Zum Test die neue ZIP separat entpacken, die bisherige Konfiguration beibehalten
 und die CXI einmal bis zum Fehler starten. Danach das Log vor einem weiteren
 Start sichern. Es sollte `Denimulator3 first invalid read` enthalten.
+
+## MSVC-Vergleichsbuild
+
+Der zusätzliche Workflow **Windows MSVC comparison** baut dieselbe festgelegte
+Azahar-Version und dieselben Patches mit Visual Studio statt MSYS2/Clang.
+Er verwendet Qt 6.9.2 für MSVC sowie die von Upstream unterstützte gebündelte
+LibreSSL-Bibliothek. Dadurch lässt sich ein möglicher Einfluss der Werkzeugkette
+untersuchen. Das ist noch kein bestätigter Fix für den Spielstart.
+Der Bundle-Patch erkennt die Qt-Werkzeuge sowohl unter ihren MSYS2-Namen
+(`windeployqt6`, `qtpaths6`) als auch unter den offiziellen MSVC-Namen.
+
+Nach erfolgreichem Windows-Lauf heißt das Artefakt
+`Denimulator3-windows-msvc-x64`. Separat entpacken und zunächst mit derselben
+Benutzerkonfiguration und Spieldatei testen. `BUILD-INFO.json` nennt die
+Werkzeugkette. Der bestehende MSYS2-Build bleibt verfügbar.
+
+Für lokale Entwickler: In einer x64 Visual-Studio-Entwicklershell mit Python,
+CMake, Ninja, Qt 6.9.2 (MSVC, inklusive Multimedia und Übersetzungswerkzeugen)
+und Vulkan SDK 1.4.304.1 `./scripts/build-windows-msvc.ps1` ausführen.
+Qt muss über `CMAKE_PREFIX_PATH` auffindbar sein.

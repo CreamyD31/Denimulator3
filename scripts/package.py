@@ -1,5 +1,6 @@
 """Package Windows binaries with their corresponding patched source."""
 import json
+import argparse
 import shutil
 import subprocess
 import tarfile
@@ -7,9 +8,12 @@ import tarfile
 from prepare import COMMIT, ROOT, apply_branding, apply_dynarmic_fix
 
 
-def package():
+def package(toolchain="msys2"):
+    if toolchain not in ("msys2", "msvc"):
+        raise ValueError(f"Unsupported toolchain: {toolchain}")
     source = ROOT / ".cache" / "azahar"
-    bundle = ROOT / "build" / "windows" / "bundle"
+    build_dir = "windows" if toolchain == "msys2" else "windows-msvc"
+    bundle = ROOT / "build" / build_dir / "bundle"
     apply_branding(source)
     apply_dynarmic_fix(source)
     for name in ("Denimulator3.exe",):
@@ -20,7 +24,9 @@ def package():
     if not any((bundle / path).is_file() for path in
                ("plugins/platforms/qwindows.dll", "platforms/qwindows.dll")):
         raise RuntimeError("Missing qwindows.dll; build and bundle first")
-    stage = ROOT / "dist" / "Denimulator3-windows-x64"
+    package_name = ("Denimulator3-windows-x64" if toolchain == "msys2"
+                    else "Denimulator3-windows-msvc-x64")
+    stage = ROOT / "dist" / package_name
     if stage.exists():
         raise RuntimeError(f"{stage} exists; move it aside before packaging again")
     stage.parent.mkdir(exist_ok=True)
@@ -30,6 +36,7 @@ def package():
     (stage / "BUILD-INFO.json").write_text(json.dumps({
         "name": "Denimulator3", "upstream": "Azahar 2123.3",
         "upstream_commit": COMMIT,
+        "toolchain": toolchain,
     }, indent=2) + "\n", encoding="utf-8")
     files = subprocess.check_output(
         ["git", "ls-files", "--recurse-submodules", "-z"], cwd=source
@@ -45,4 +52,6 @@ def package():
 
 
 if __name__ == "__main__":
-    package()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--toolchain", choices=("msys2", "msvc"), default="msys2")
+    package(parser.parse_args().toolchain)
