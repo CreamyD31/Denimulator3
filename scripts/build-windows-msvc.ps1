@@ -19,6 +19,16 @@ Invoke-Checked python @('scripts/prepare_randomizer.py')
 Invoke-Checked java @('-Djava.awt.headless=true', '--class-path', 'build/randomizer/PokeRandoZX.jar',
                      'tests/RandomizerSmoke.java')
 Invoke-Checked ./build/randomizer/runtime/bin/java.exe @('-jar', 'build/randomizer/PokeRandoZX.jar', 'cli', '--help')
+Invoke-Checked python @('-m', 'unittest', 'discover', '-s', 'tests', '-p', 'test_native_bridge.py', '-v')
+Invoke-Checked cmake @('-S', 'tests/native', '-B', 'build/native-tests', '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release')
+Invoke-Checked cmake @('--build', 'build/native-tests', '--parallel', '2')
+$previousQpa = $env:QT_QPA_PLATFORM
+try {
+    $env:QT_QPA_PLATFORM = 'offscreen'
+    Invoke-Checked ./build/NativeRandomizerTest.exe @()
+} finally {
+    $env:QT_QPA_PLATFORM = $previousQpa
+}
 Invoke-Checked cl @('/nologo', '/std:c++20', '/EHsc', '/Zs',
                     '/I.cache/azahar/src', 'tests/artic_header.cpp')
 Invoke-Checked cmake @(

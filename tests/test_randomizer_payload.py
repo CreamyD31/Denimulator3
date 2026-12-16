@@ -42,6 +42,9 @@ class PayloadTests(unittest.TestCase):
         (self.root / "runtime/bin").mkdir(parents=True)
         (self.root / "runtime/bin/javaw.exe").write_bytes(b"Dummy executable fixture")
         (self.root / "runtime/legal").mkdir()
+        (self.root / "bridge").mkdir()
+        (self.root / "bridge/RandomizerBridge.class").write_bytes(b"Compiled bridge fixture")
+        (self.root / "bridge/randomizer_de.properties").write_text("Fixture", encoding="utf-8")
         metadata = {"source_commit": randomizer.SOURCE_COMMIT, "version": randomizer.VERSION,
                     "java_source_sha256": randomizer.sha256(self.root / "java-corresponding-source.tar.gz")}
         (self.root / "BUILD-INFO.json").write_text(json.dumps(metadata), encoding="utf-8")

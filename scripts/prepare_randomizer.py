@@ -127,8 +127,19 @@ def prepare_runtime(output, java_home, metadata):
     (output / "BUILD-INFO.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
 
 
+def prepare_bridge(output, java_home):
+    bridge = output / "bridge"
+    bridge.mkdir(exist_ok=True)
+    javac = java_home / "bin" / ("javac.exe" if os.name == "nt" else "javac")
+    subprocess.run([str(javac), "-encoding", "UTF-8", "--release", "17", "-cp",
+                    str(output / "PokeRandoZX.jar"), "-d", str(bridge),
+                    str(ROOT / "integration/RandomizerBridge.java")], check=True)
+    shutil.copyfile(ROOT / "integration/randomizer_de.properties", bridge / "randomizer_de.properties")
+
+
 def validate_payload(path, windows=True):
-    for name in ("PokeRandoZX.jar", "LICENSE-Randomizer-GPL3.txt", "randomizer-corresponding-source.tar.gz"):
+    for name in ("PokeRandoZX.jar", "LICENSE-Randomizer-GPL3.txt", "randomizer-corresponding-source.tar.gz",
+                 "bridge/RandomizerBridge.class", "bridge/randomizer_de.properties"):
         if not (path / name).is_file():
             raise RuntimeError(f"Randomizer payload missing: {name}")
     verify(path / "PokeRandoZX.jar", JAR_SHA256)
@@ -155,4 +166,5 @@ if __name__ == "__main__":
     output, metadata = prepare_engine()
     if not args.skip_runtime:
         prepare_runtime(output, args.java_home.resolve(), metadata)
+        prepare_bridge(output, args.java_home.resolve())
     print(f"Randomizer {VERSION} prepared at {output}")

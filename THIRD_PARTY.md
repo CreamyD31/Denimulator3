@@ -28,7 +28,11 @@ Emblem. Herkunft und technische Konvertierung stehen im dortigen README.
 
 Die Integration startet die unveränderte offizielle Version 4.6.1 von
 Ajarmar/UPR-ZX (basierend auf Dabomstews Universal Pokemon Randomizer) als
-eigenständigen Prozess mit vollständiger Originaloberfläche.
+eigenständigen Prozess. Das native Panel verwendet die unveränderte Engine
+über `integration/RandomizerBridge.java` (GPL-3.0-or-later). Der deutsche
+Sprachkatalog steht ebenfalls unter GPL-3.0-or-later. Beide liegen unter
+`denimulator3/integration` im `corresponding-source.tar.gz` des Gesamtpakets.
+Die vollständige Originaloberfläche bleibt zusätzlich erreichbar.
 Quellcode-Commit: `7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c`.
 Quelle: https://github.com/Ajarmar/universal-pokemon-randomizer-zx/tree/7f00eb866ed35c8fe3963f078b6a2e0979dc2b8c
 

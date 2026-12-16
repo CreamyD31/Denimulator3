@@ -110,11 +110,12 @@ Lizenz und Herkunft: [THIRD_PARTY.md](THIRD_PARTY.md).
 
 ## Pokémon-Randomizer
 
-**Werkzeuge → Pokémon randomisieren…** öffnet die Integration mit der
-vollständigen Originaloberfläche von **PokéRandoZX 4.6.1** in einem eigenen
-Fenster. Alle acht Tabs und die Zusatzmenüs bleiben erhalten. Die nötige
-Java-Laufzeit gehört zum Paket. Nach dem Randomisieren lässt sich die neue
-3DS-Datei über **Gespeicherte 3DS-ROM starten…** öffnen.
+**Werkzeuge → Pokémon randomisieren…** öffnet deutsche Randomizer-Tabs direkt
+im Emulatorfenster. Eigene Profile speichern Optionen und optional den Seed;
+Vorlagen für zufällige Starter, Nuzlocke und schwierigere Trainer sind enthalten.
+Die unveränderte **PokéRandoZX-4.6.1-Engine** erzeugt neue CXI-Dateien oder
+LayeredFS-Ordner. Die Java-Laufzeit gehört zum Paket. Weitere Originalwerkzeuge
+bleiben über einen eigenen Knopf erreichbar.
 
 Ablauf, Funktionsumfang, spielabhängige Grenzen und technische Details stehen
 unter [docs/randomizer.md](docs/randomizer.md).

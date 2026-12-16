@@ -10,6 +10,10 @@ python scripts/prepare.py
 python scripts/prepare_randomizer.py
 java -Djava.awt.headless=true --class-path build/randomizer/PokeRandoZX.jar tests/RandomizerSmoke.java
 build/randomizer/runtime/bin/java.exe -jar build/randomizer/PokeRandoZX.jar cli --help
+python -m unittest discover -s tests -p test_native_bridge.py -v
+cmake -S tests/native -B build/native-tests -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build/native-tests --parallel 2
+QT_QPA_PLATFORM=offscreen ./build/NativeRandomizerTest.exe
 # Catch missing standard headers before starting the full emulator build.
 c++ -std=c++20 -fsyntax-only -I .cache/azahar/src tests/artic_header.cpp
 cmake -S .cache/azahar -B build/windows -G Ninja \

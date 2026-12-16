@@ -1,75 +1,95 @@
-# Pokemon randomisieren in Denimulator3
+# Randomizer im Emulator und eigene Profile
 
-Unter **Werkzeuge → Pokémon randomisieren…** öffnet sich die Integration.
-**PokéRandoZX öffnen** startet die vollständige originale Oberfläche von
-Universal Pokemon Randomizer ZX **4.6.1**, entsprechend der gewünschten Version.
-Sie läuft in einem eigenen Fenster. Eine portable Java-Laufzeit wird mitgeliefert;
-eine separate Java-Installation ist für das heruntergeladene Paket nicht nötig.
+**Werkzeuge → Pokémon randomisieren…** öffnet ein angedocktes Panel im
+Denimulator3-Fenster. Die neun deutschen Tabs enthalten allgemeine Optionen
+und die acht Bereiche von PokéRandoZX: Eigenschaften, Starter & Tausch,
+Attacken, Trainer, wilde Pokémon, TM & Tutoren, Items und Zusatzoptionen.
+142 Einstellungen sind direkt bedienbar. Hinweise erscheinen beim Verweilen
+mit der Maus auf einer Option.
 
-## Ablauf für Pokémon Y
+## Pokémon Y randomisieren
 
-1. Im Randomizer **Open ROM** wählen und eine geeignete Ausgangsdatei öffnen.
-   Die Originalregeln für unterstützte Spiele und unverschlüsselte 3DS-Dateien gelten.
-2. Einstellungen wählen oder über **Load Settings**, **Premade Seed** bzw.
-   **Get/Load Settings String** laden.
-3. **Randomize (Save)** anklicken. Bei 3DS-Spielen für direktes Öffnen im
-   Emulator **Dateiausgabe** wählen und unter einem neuen Namen als `.cxi` speichern.
-4. Den erfolgreichen Speichervorgang und gegebenenfalls Log-/Presetdialoge im
-   Randomizer abschließen.
-5. In Denimulator3 **Gespeicherte 3DS-ROM starten…** wählen und die erzeugte
-   Datei öffnen. Der normale Emulator-Ladeweg wird verwendet.
+1. **ROM laden…** wählen und eine entschlüsselte Pokémon-3DS-Datei öffnen.
+   Beim Laden werden Spiel und verfügbare Starter erkannt. Die Arbeit der
+   Engine läuft im Hintergrund, damit das Emulatorfenster bedienbar bleibt.
+2. Optionen einstellen oder eine Vorlage auswählen und **Profil laden** anklicken.
+3. Einen Seed eingeben oder das Feld für einen neuen zufälligen Seed leer lassen.
+4. **Neue CXI-Datei** und **Randomisieren und speichern…** wählen. Einen neuen
+   Dateinamen verwenden. Vorhandene ROMs, Ausgaben und Begleitdateien werden
+   vom nativen Randomizer nicht überschrieben.
+5. Nach erfolgreicher Ausgabe **Ergebnis spielen** anklicken.
 
-Die Originaldatei aufbewahren. Originalspiele, Firmware, Updates und Schlüssel
-werden nicht vom Projekt mitgeliefert. Vorhandene Spielstände werden durch
-den Integrationsdialog nicht verschoben oder gelöscht.
+Der verwendete Seed erscheint nach dem Speichern im Feld. Neben der Ausgabe
+liegen ein Randomizer-Protokoll (`.log`) und die wirksamen Optionen (`.rnqs`).
+Spielabhängig unpassende Einstellungen kann die Engine anpassen. Das Panel
+meldet solche Anpassungen; die erzeugte `.rnqs` enthält die wirksamen Werte.
 
-## Funktionsumfang
+Mit einem **Spielupdate** ist wie beim Original die Ausgabe als
+**LayeredFS-Ordner** erforderlich. Dafür einen übergeordneten Ordner und einen
+neuen Unterordnernamen wählen. LayeredFS muss anschließend als Mod installiert
+werden; **Ergebnis spielen** öffnet nur eine erzeugte CXI-Datei.
 
-Es wird kein vereinfachter Optionsnachbau verwendet. Das ausgelieferte JAR
-ist mit dem offiziellen 4.6.1-Release identisch. Enthalten sind dessen acht Tabs:
+## Profile
 
-- Pokemon Traits: Basiswerte, Typen, Fähigkeiten, Entwicklungen und EXP-Kurven.
-- Starters, Statics & Trades: Starter, feste Begegnungen und Tausch-Pokémon.
-- Moves & Movesets: Attackendaten, Lernsets und die zugehörigen Regeln.
-- Foe Pokemon: Trainer, Teams und spielabhängige Totem-/Ally-Optionen.
-- Wild Pokemon: Begegnungen, Gebietstausch, Fangraten und gehaltene Items.
-- TM/HMs & Tutors: Attacken und Kompatibilitäten.
-- Items: Feld-, Shop- und Pickup-Items.
-- Misc. Tweaks: die für das geladene Spiel vorhandenen Zusatzanpassungen.
+Die mitgelieferten Vorlagen sind veränderbare Ausgangspunkte:
 
-Zusätzlich bleiben General Options, Pokémon-Limits, Race Mode, Presets,
-Einstellungsdateien/-strings, Custom Names Editor, Spielupdates laden/entladen,
-Keep Game Loaded und Batch Randomization Settings verfügbar. Wie im Original
-sind manche Optionen bei bestimmten Spielen deaktiviert oder nicht anwendbar.
+- **Zufällige Starter:** zufällige Basis-Pokémon mit zwei Entwicklungen.
+- **Nuzlocke-Basis:** zufällige Starter, Gebietstausch für wilde Pokémon und
+  zufällige Trainer mit ähnlicher Stärke; unmögliche Entwicklungen werden
+  ermöglicht. Fanglimits und besiegte Pokémon musst du selbst verwalten.
+- **Schwierigere Trainer:** zufällige Teams, 20 Prozent höhere Trainer-Level,
+  bessere Attackensets und passende Items für Boss-Pokémon.
+- **Unverändert:** setzt die Optionen auf den Ausgangszustand zurück.
 
-Die Ausgabe als Ordner/LayeredFS bleibt im Randomizer verfügbar. Der
-Integrationsdialog installiert solche Mods nicht automatisch; sein Startknopf
-öffnet fertige 3DS-Dateien. Die Gen-1-bis-5-Funktionen des Randomizers bleiben
-ebenfalls erhalten, während Denimulator3 selbst ein 3DS-Emulator ist.
+Über **Profil speichern…** einen eigenen Namen vergeben. Gespeichert werden
+alle Optionen und der Inhalt des Seed-Feldes. Ein leerer Seed erzeugt bei jeder
+Randomisierung einen neuen Lauf; ein fester Seed erlaubt mit derselben ROM,
+Engine und denselben Einstellungen reproduzierbare Ergebnisse. Ein Profil
+speichert keine ROM, kein Update und keine Spielstände.
 
-## Eigene Einstellungen und Fehlerprotokoll
+Eigene Profile bleiben beim erneuten Öffnen und bei Programmupdates erhalten.
+Ein vorhandener eigener Profilname kann nach Rückfrage ersetzt werden.
+**Profile und Protokolle öffnen** zeigt den Datenordner; unter `profiles` liegen
+die JSON-Dateien zum Sichern oder Weitergeben. Profile gelten für Engine 4.6.1.
+Die Engine prüft die Werte vor dem Laden eines Profils.
 
-Der Randomizer legt Einstellungen, Custom Names und eigene Fehlerlogs neben
-seiner Arbeitskopie im Benutzerverzeichnis ab:
-`%APPDATA%/Denimulator3/randomizer-zx` (bei portablem Betrieb unter `user/randomizer-zx`).
-Der Knopf **Randomizer-Daten und Protokoll öffnen** öffnet diesen Ordner.
-`launcher.log` enthält verfügbare Startausgaben. Die Programminstallation darf
-damit schreibgeschützt sein. Das Schließen des Integrationsdialogs oder Emulators
-beendet keinen laufenden Speichervorgang im separaten Randomizer-Fenster.
+## Originaldateien und weitere Werkzeuge
 
-## Entwicklung und Prüfbarkeit
+**Einstellungen laden/speichern…** tauscht `.rnqs`-Dateien mit dem Original
+PokéRandoZX 4.6.1 aus. **Einstellungsstring…** zeigt einen kopierbaren Originalstring
+oder lädt einen eingefügten String derselben Version.
 
-`scripts/prepare_randomizer.py` lädt das festgelegte offizielle Release, prüft
-Release- und JAR-SHA-256, archiviert den passenden GPL-Quellcode und erzeugt
-die portable Laufzeit. `JAVA_HOME` muss für Windows auf ein Temurin-17-JDK zeigen.
-Das Paket enthält auch die zum JDK gehörenden Quellen und Lizenzhinweise.
+Unter **Originaloberfläche / weitere Werkzeuge…** bleibt zusätzlich die
+vollständige Originalanwendung verfügbar, insbesondere Custom Names Editor,
+Premade Seed und Batch Randomization Settings sowie Gen-1-bis-5-Unterstützung.
+Diese zusätzlichen Werkzeuge öffnen weiterhin ein eigenes Fenster. Änderungen
+zwischen beiden Oberflächen lassen sich über `.rnqs` austauschen; sie werden
+nicht automatisch synchronisiert. Denimulator3 spielt weiterhin nur 3DS-Spiele ab.
 
-`tests/RandomizerSmoke.java` prüft mit dem echten JAR reproduzierbare Seeds
-und Roundtrips von Einstellungsstrings und -dateien. Der zusätzliche Modus
-`--gui` prüft auf einem grafischen Testbildschirm alle acht Tabs und Zusatzmenüs.
-Er verändert keine ROM. Für einen Ende-zu-Ende-Test der tatsächlichen
-Randomisierung wird weiterhin eine eigene geeignete Spieldatei benötigt.
+## Speicherung und Technik
 
-`integration/randomizer_dialog.h` ist die lesbare Vorlage der Qt-Integration.
-Ihr Inhalt ist im Quellcodepatch eingebunden; nach Änderungen muss dieser
-ebenfalls aktualisiert werden. Vorbereitung und Paketierung prüfen die Übereinstimmung.
+Profile und Startprotokolle liegen unter
+`%APPDATA%/Denimulator3/randomizer-zx`, bei portablem Betrieb unter
+`user/randomizer-zx`. Das native Protokoll heißt `native-launcher.log`.
+Während ein nativer Auftrag läuft, wird das Beenden des Emulators verhindert,
+damit eine laufende Ausgabe fertiggeschrieben werden kann. Das Panel kann
+währenddessen ausgeblendet werden. Vor dem letzten Dateischritt arbeitet die
+Engine in einem eigenen temporären Ausgabeordner.
+
+Die originale Engine 4.6.1 bleibt bytegenau unverändert. Die native Qt-Oberfläche
+ruft einen separaten GPL3-Java-Adapter auf; eine portable Java-Laufzeit gehört
+zum Paket. Java muss vom Anwender nicht zusätzlich installiert werden.
+`scripts/prepare_randomizer.py` prüft das offizielle Release, kompiliert den
+Adapter und erstellt die Laufzeit aus dem Temurin-17-JDK in `JAVA_HOME`.
+
+`tests/test_native_bridge.py` prüft den realen Adapter mit der Originalengine:
+Optionsschema, Einstellungsdateien/-strings, ungültige Werte, ungültige ROMs und
+Überschreibschutz. `tests/native_randomizer.cpp` prüft das angedockte Panel,
+Vorlagen, dauerhaft gespeicherte Profile und große Seeds ohne Präzisionsverlust.
+Ein vollständiger Test der ROM-Randomisierung benötigt weiterhin eine eigene
+geeignete Spieldatei; die Tests enthalten keine Spiele oder Schlüssel.
+
+`integration/randomizer_dialog.h` ist die Vorlage der Qt-Integration. Ihr Inhalt
+liegt ebenfalls im Emulator-Quellcodepatch. Vorbereitung und Paketierung prüfen
+die Übereinstimmung. Adapter und Sprachkatalog liegen im selben Verzeichnis und
+werden im entsprechenden Quellcodepaket mitgeliefert.
