@@ -35,7 +35,7 @@ class PackageTests(unittest.TestCase):
         (self.bundle / "Denimulator3.exe").write_bytes(b"Dummy test fixture, not executable")
         for name in ("LICENSE", "README.md", "THIRD_PARTY.md"):
             (self.root / name).write_bytes(b"Fixture\n")
-        for name in ("scripts", "patches", "tests", ".github"):
+        for name in ("scripts", "patches", "tests", "assets", ".github"):
             (self.root / name).mkdir()
         for name, value in (("ROOT", self.root), ("apply_branding", lambda _: None),
                             ("apply_dynarmic_fix", lambda _: None)):

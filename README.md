@@ -108,6 +108,24 @@ Vorbereitungslogik testen: `python -m unittest discover -s tests -v`.
 Diese Tests ersetzen weder Windows-Build noch Spieltest.
 Lizenz und Herkunft: [THIRD_PARTY.md](THIRD_PARTY.md).
 
+## Eigenes App-Logo
+
+Das vom Nutzer gelieferte Emblem ersetzt die Pflanze im Windows-EXE-Symbol,
+in Haupt- und Spielfenstern sowie im Über-Dialog. Für helle und dunkle Themes
+wird dieselbe transparente PNG verwendet. Die Vorlage wird proportional mit
+transparentem Rand in ein Quadrat eingepasst; es wird nichts abgeschnitten.
+
+Vorlage und Exporte liegen unter `assets/branding`. Zur erneuten Konvertierung
+mit installiertem Pillow `python scripts/generate-icons.py` ausführen. Die
+Exporte werden im Quellcodepatch eingebunden; ein normaler Build benötigt
+Pillow nicht. Bei einer neuen Vorlage müssen auch die Logo-Dateien im Patch
+aktualisiert werden.
+
+Bereits heruntergeladene EXE-Dateien ändern sich dadurch nicht. Nach einem
+erfolgreichen MSVC-Build das neue Paket separat entpacken und dessen EXE
+starten. Falls Windows eine alte Verknüpfung noch mit Pflanzenlogo zeigt,
+die Verknüpfung auf die neue EXE neu anlegen.
+
 ## Diagnose des Stillstands nach der Sprachauswahl
 
 Der bisherige MSYS2-Windows-Test erreicht die Sprachauswahl von Pokémon Y, bleibt

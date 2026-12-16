@@ -44,7 +44,7 @@ def package(toolchain="msys2"):
     with tarfile.open(stage / "corresponding-source.tar.gz", "w:gz") as archive:
         for name in filter(None, files):
             archive.add(source / name, arcname="azahar/" + name, recursive=False)
-        for name in ("scripts", "patches", "tests", ".github", "README.md", "THIRD_PARTY.md", "LICENSE"):
+        for name in ("scripts", "patches", "tests", "assets", ".github", "README.md", "THIRD_PARTY.md", "LICENSE"):
             archive.add(ROOT / name, arcname="denimulator3/" + name,
                         filter=lambda info: None if "__pycache__" in info.name else info)
     shutil.make_archive(str(stage), "zip", stage.parent, stage.name)

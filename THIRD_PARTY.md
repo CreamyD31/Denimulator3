@@ -19,3 +19,7 @@ MSYS2-/Qt-Laufzeitbibliotheken geprüft und erfüllt werden. Die Pipeline erzeug
 ein Entwicklungsartefakt, keine öffentliche Veröffentlichung.
 
 Spiele, Firmware, Schlüssel und Spielstände sind nicht Bestandteil des Projekts.
+
+Das App-Emblem unter `assets/branding` wurde vom Nutzer bereitgestellt.
+Die Programmlizenz trifft keine eigenständige Aussage über Rechte an diesem
+Emblem. Herkunft und technische Konvertierung stehen im dortigen README.
