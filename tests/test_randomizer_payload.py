@@ -11,6 +11,26 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import prepare_randomizer as randomizer
 
 
+class TemurinVersionTests(unittest.TestCase):
+    def test_regular_and_hotfix_source_urls(self):
+        for version, number, build in (("17.0.17+10", "17.0.17", "10"),
+                                       ("17.0.21.1+2", "17.0.21.1", "2")):
+            with self.subTest(version=version):
+                self.assertEqual(randomizer.temurin_source_url(version, "Eclipse Adoptium"),
+                    "https://github.com/adoptium/temurin17-binaries/releases/download/"
+                    f"jdk-{number}%2B{build}/OpenJDK17U-jdk-sources_{number}_{build}.tar.gz")
+
+    def test_unsupported_jdk_rejected_with_diagnostics(self):
+        for version, vendor in (("21.0.9+10", "Eclipse Adoptium"),
+                                ("17.0.21-ea+2", "Eclipse Adoptium"),
+                                ("17.0.21.1+2", "Other vendor")):
+            with self.subTest(version=version, vendor=vendor):
+                with self.assertRaises(RuntimeError) as error:
+                    randomizer.temurin_source_url(version, vendor)
+                self.assertIn(version, str(error.exception))
+                self.assertIn(vendor, str(error.exception))
+
+
 class PayloadTests(unittest.TestCase):
     def setUp(self):
         temporary = tempfile.TemporaryDirectory()

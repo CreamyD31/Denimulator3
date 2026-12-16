@@ -75,33 +75,43 @@ def prepare_engine():
     return output, metadata
 
 
+def temurin_source_url(version, vendor):
+    # Hotfix releases include extra version components, e.g. 17.0.21.1+2.
+    match = re.fullmatch(r"(17\.0\.\d+(?:\.\d+)*)\+(\d+)", version)
+    if not match or vendor != "Eclipse Adoptium":
+        raise RuntimeError("Windows packaging requires a Temurin 17 JDK "
+                           f"(found version {version!r}, vendor {vendor!r})")
+    number, build = match.groups()
+    return ("https://github.com/adoptium/temurin17-binaries/releases/download/"
+            f"jdk-{number}%2B{build}/OpenJDK17U-jdk-sources_{number}_{build}.tar.gz")
+
+
 def prepare_runtime(output, java_home, metadata):
     if not java_home.is_dir():
         raise RuntimeError("JDK directory missing; set JAVA_HOME to a Temurin 17 JDK")
+    release = (java_home / "release").read_text(encoding="utf-8")
+    version = re.search(r'^JAVA_RUNTIME_VERSION="([^"]+)"', release, re.M)
+    if not version:
+        raise RuntimeError("Java runtime version metadata missing")
+    source_url = None
+    if os.name == "nt":
+        vendor = re.search(r'^IMPLEMENTOR="([^"]+)"', release, re.M)
+        source_url = temurin_source_url(version[1], vendor[1] if vendor else "unknown")
+    # Validate before replacing any existing generated runtime or running jlink.
     runtime = output / "runtime"
-    # Runtime output is generated build state, never a user's installed JDK.
     if runtime.exists():
         shutil.rmtree(runtime)
     java = java_home / "bin" / ("java.exe" if os.name == "nt" else "java")
     jlink = java_home / "bin" / ("jlink.exe" if os.name == "nt" else "jlink")
     command = [str(jlink)] if jlink.is_file() else [str(java), "--module", "jdk.jlink/jdk.tools.jlink.internal.Main"]
+    print(f"Preparing Java runtime {version[1]}", flush=True)
     subprocess.run(command + ["--add-modules", MODULES, "--strip-debug", "--no-header-files",
                              "--no-man-pages", "--compress=2", "--output", str(runtime)], check=True)
-    release = (java_home / "release").read_text(encoding="utf-8")
-    version = re.search(r'^JAVA_RUNTIME_VERSION="([^"]+)"', release, re.M)
-    if not version:
-        raise RuntimeError("Java runtime version metadata missing")
     metadata["java_runtime_version"] = version[1]
-    if os.name == "nt":
+    if source_url:
         # Ship matching source alongside the Temurin runtime, with the
         # authoritative release checksum and jlink's retained legal notices.
-        match = re.fullmatch(r"(17\.0\.\d+)\+(\d+)", version[1])
-        if not match or 'IMPLEMENTOR="Eclipse Adoptium"' not in release:
-            raise RuntimeError("Windows packaging requires a Temurin 17 JDK")
-        number, build = match.groups()
-        source_url = ("https://github.com/adoptium/temurin17-binaries/releases/download/"
-                      f"jdk-{number}%2B{build}/OpenJDK17U-jdk-sources_{number}_{build}.tar.gz")
-        source = ROOT / ".cache" / f"OpenJDK17-sources-{number}-{build}.tar.gz"
+        source = ROOT / ".cache" / source_url.rsplit("/", 1)[-1]
         checksum = source.with_suffix(source.suffix + ".sha256.txt")
         if not checksum.exists():
             download(source_url + ".sha256.txt", checksum)
