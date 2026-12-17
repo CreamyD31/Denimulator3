@@ -86,11 +86,11 @@ class NativeRandomizerDock : public QDockWidget {
             else if (auto* spin = qobject_cast<QSpinBox*>(w)) value = QString::number(spin->value());
             else if (w->property("kind").toString() == QStringLiteral("flags")) {
                 int flags = 0;
-                for (auto* check : w->findChildren<QCheckBox*>()) if (check->isChecked()) flags |= check->property("bit").toInt();
+                for (auto* flag_check : w->findChildren<QCheckBox*>()) if (flag_check->isChecked()) flags |= flag_check->property("bit").toInt();
                 value = QString::number(flags);
             } else {
                 QStringList starters;
-                for (auto* combo : w->findChildren<QComboBox*>()) starters.append(combo->currentData().toString());
+                for (auto* starter_combo : w->findChildren<QComboBox*>()) starters.append(starter_combo->currentData().toString());
                 value = starters.join(QLatin1Char(','));
             }
             values.insert(it.key(), value);
@@ -108,7 +108,7 @@ class NativeRandomizerDock : public QDockWidget {
                 if (index >= 0) combo->setCurrentIndex(index);
             } else if (auto* spin = qobject_cast<QSpinBox*>(w)) spin->setValue(v.toInt());
             else if (w->property("kind").toString() == QStringLiteral("flags")) {
-                for (auto* check : w->findChildren<QCheckBox*>()) check->setChecked((v.toInt() & check->property("bit").toInt()) != 0);
+                for (auto* flag_check : w->findChildren<QCheckBox*>()) flag_check->setChecked((v.toInt() & flag_check->property("bit").toInt()) != 0);
             } else {
                 const QStringList starters = v.split(QLatin1Char(','));
                 const auto boxes = w->findChildren<QComboBox*>();
@@ -444,10 +444,10 @@ public:
             if (!update->text().isEmpty() && !directory) { notice(RText(u"Mit Spielupdate bitte LayeredFS-Ordner ausw\u00e4hlen.")); return; }
             QString output;
             if (directory) {
-                const auto parent = QFileDialog::getExistingDirectory(this, RText(u"\u00dcbergeordneten Ordner ausw\u00e4hlen")); if (parent.isEmpty()) return;
+                const auto output_parent = QFileDialog::getExistingDirectory(this, RText(u"\u00dcbergeordneten Ordner ausw\u00e4hlen")); if (output_parent.isEmpty()) return;
                 bool ok = false; const auto name = QInputDialog::getText(this, RText(u"Neuer Ausgabeordner"), RText(u"Name des neuen Unterordners:"), QLineEdit::Normal, QStringLiteral("randomisiert"), &ok);
                 if (!ok || name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) || name == QStringLiteral("..") || name == QStringLiteral(".")) return;
-                output = QDir(parent).filePath(name);
+                output = QDir(output_parent).filePath(name);
             } else { output = QFileDialog::getSaveFileName(this, RText(u"Neue randomisierte ROM speichern"), QString(), QStringLiteral("3DS-ROM (*.cxi)")); if (output.isEmpty()) return; if (!output.endsWith(QStringLiteral(".cxi"), Qt::CaseInsensitive)) output += QStringLiteral(".cxi"); }
             auto r = request(); r.insert(QStringLiteral("output"), output); r.insert(QStringLiteral("directory"), directory ? QStringLiteral("true") : QStringLiteral("false"));
             call(QStringLiteral("run"), r, [this, directory](const QJsonObject& reply) {
